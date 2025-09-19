@@ -8,30 +8,46 @@ interface HelloWorldEntry {
   projectDescription: Document;
 }
 
-// Fetch data (server component)
-async function getHelloWorldEntry(): Promise<HelloWorldEntry> {
+async function getHelloWorldEntries(): Promise<HelloWorldEntry[]> {
   const response = await client.getEntries({
     content_type: 'componentHelloWorld',
-    limit: 1,
   });
 
-  const entry = response.items[0]?.fields as any;
-
-  return {
-    internalName: entry.internalName,
-    projectName: entry.projectName,
-    projectDescription: entry.projectDescription,
-  };
+  return response.items.map((item: any) => {
+    const entry = item.fields;
+    return {
+      internalName: entry.internalName,
+      projectName: entry.projectName,
+      projectDescription: entry.projectDescription,
+    };
+  });
 }
 
 export default async function Home() {
-  const hello = await getHelloWorldEntry();
+  const projects = await getHelloWorldEntries();
 
   return (
     <main style={{ padding: 20, fontFamily: 'sans-serif' }}>
-      <h1>{hello.projectName}</h1>
-      <h3 style={{ color: 'gray' }}>{hello.internalName}</h3>
-      <section>{documentToReactComponents(hello.projectDescription)}</section>
+      <h1>Projects</h1>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
+        {projects.map((project, idx) => (
+          <div
+            key={idx}
+            style={{
+              border: '1px solid #eee',
+              borderRadius: 8,
+              padding: 16,
+              width: 300,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+              background: '#fff',
+            }}
+          >
+            <h2>{project.projectName}</h2>
+            <h4 style={{ color: 'gray' }}>{project.internalName}</h4>
+            <section>{documentToReactComponents(project.projectDescription)}</section>
+          </div>
+        ))}
+      </div>
     </main>
   );
 }
